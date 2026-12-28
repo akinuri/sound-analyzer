@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Sound Analyzer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23338ced' stroke-width='2.5' stroke-linecap='round'><path d='M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4'/></svg>">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="src/app.js"></script>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>Sound Analyzer</h1>
+            <p id="status" role="status">Microphone is off.</p>
+        </div>
+        <button id="toggle" class="primary" type="button">Start microphone</button>
+    </header>
+
+    <main>
+        <section class="readings" aria-label="Measurements">
+            <div class="reading empty">
+                <h2>Fundamental frequency</h2>
+                <p class="value" id="frequency">–</p>
+                <p class="detail" id="frequency-detail">–</p>
+            </div>
+            <div class="reading empty">
+                <h2>Nearest note</h2>
+                <p class="value" id="note">–</p>
+                <p class="detail" id="note-detail">–</p>
+            </div>
+            <div class="reading empty">
+                <h2>Deviation</h2>
+                <p class="value" id="deviation">–</p>
+                <p class="detail" id="deviation-detail">–</p>
+            </div>
+            <div class="reading empty">
+                <h2>Signal level (RMS)</h2>
+                <p class="value" id="level">–</p>
+                <p class="detail" id="level-detail">–</p>
+            </div>
+        </section>
+
+        <section class="plot">
+            <h2>Waveform</h2>
+            <canvas id="waveform" role="img" aria-label="Live waveform: amplitude over 30 milliseconds"></canvas>
+        </section>
+
+        <section class="plot">
+            <h2>Frequency spectrum</h2>
+            <canvas id="spectrum" role="img" aria-label="Live spectrum: magnitude in decibels from 20 Hz to 20 kHz"></canvas>
+        </section>
+    </main>
+
+    <footer>
+        <dl>
+            <div><dt>Microphone</dt><dd id="microphone">–</dd></div>
+            <div><dt>Sample rate</dt><dd id="sample-rate">–</dd></div>
+            <div><dt>FFT resolution</dt><dd id="fft">–</dd></div>
+            <div><dt>Browser voice processing</dt><dd id="processing">–</dd></div>
+        </dl>
+    </footer>
+</body>
+</html>

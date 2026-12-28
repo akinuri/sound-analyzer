@@ -1,0 +1,206 @@
+:root {
+    color-scheme: light dark;
+    --page: #f1f2f4;
+    --surface: #ffffff;
+    --border: #dcdfe3;
+    --grid: #e6e8eb;
+    --text: #1d2024;
+    --muted: #626870;
+    --signal: #257de0;
+    --fundamental: #f47230;
+    --primary: #1b64be;
+    --active: #006c10;
+    --error: #b92829;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #202327;
+        --surface: #292d32;
+        --border: #3b4047;
+        --grid: #383d44;
+        --text: #eceef0;
+        --muted: #a3a9b1;
+        --signal: #338ced;
+        --fundamental: #e76624;
+        --primary: #2370cd;
+        --active: #4cc75f;
+        --error: #f58a8a;
+    }
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1280px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 20px;
+    background: var(--page);
+    color: var(--text);
+    font: 15px/1.4 system-ui, sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+h1 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+h2 {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#status {
+    color: var(--muted);
+}
+
+#status.active {
+    color: var(--active);
+}
+
+#status.error {
+    color: var(--error);
+}
+
+button {
+    flex: none;
+    min-width: 160px;
+    padding: 11px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 500;
+    user-select: none;
+}
+
+button.primary {
+    border-color: transparent;
+    background: var(--primary);
+    color: #ffffff;
+}
+
+button:disabled {
+    opacity: 0.5;
+}
+
+main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.readings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.reading,
+.plot {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.value {
+    font-size: clamp(22px, 2.8vw, 36px);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.detail {
+    color: var(--muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.reading.empty {
+    opacity: 0.5;
+}
+
+.plot {
+    display: flex;
+    flex: 2;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.plot:last-child {
+    flex: 3;
+}
+
+/* The canvas fills its box without its own size ever pushing the layout. */
+canvas {
+    flex: 1;
+    width: 100%;
+    height: 0;
+    contain: size;
+    min-height: 180px;
+}
+
+.plot:last-child canvas {
+    min-height: 260px;
+}
+
+dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    padding: 0 4px;
+    font-size: 13px;
+}
+
+dl > div {
+    display: flex;
+    gap: 6px;
+}
+
+dt {
+    color: var(--muted);
+}
+
+dd {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+    body {
+        padding: 14px;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .readings {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    /* Room for a two-line message, so a long error doesn't move the page. */
+    #status {
+        min-height: 2.8em;
+    }
+}
