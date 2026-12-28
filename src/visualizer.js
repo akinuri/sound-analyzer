@@ -34,7 +34,7 @@ class Plot {
             this.redraw();
         };
         new ResizeObserver(redraw).observe(canvas);
-        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+        window.addEventListener("themechange", redraw);
         this.#resize();
     }
 
