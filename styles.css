@@ -17,6 +17,11 @@
     --active: #006c10;
     --error: #b92829;
     --recording: #dc3c3d;
+    --white-key: #ffffff;
+    --black-key: #363b42;
+    --key-border: #c3c8ce;
+    --key-label: #50565e;
+    --black-key-label: #ffffff;
 }
 
 :root[data-theme="dark"] {
@@ -38,6 +43,11 @@
     --active: #4cc75f;
     --error: #f58a8a;
     --recording: #eb6263;
+    --white-key: #cfd3d8;
+    --black-key: #1b1d20;
+    --key-border: #868d96;
+    --key-label: #3c4148;
+    --black-key-label: #ffffff;
 }
 
 * {
@@ -241,6 +251,85 @@ main {
     gap: 16px;
 }
 
+#keyboard {
+    position: relative;
+    display: flex;
+    height: 76px;
+    container-type: inline-size;
+}
+
+.key {
+    position: relative;
+    flex: 1;
+    border: 1px solid var(--key-border);
+    border-radius: 0 0 4px 4px;
+    background: var(--white-key);
+}
+
+.key:not(.black) + .key:not(.black),
+.black + .key {
+    margin-left: -1px;
+}
+
+.key.black {
+    --width: calc(100% / var(--white-keys) * 0.6);
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: calc(100% / var(--white-keys) * var(--position) - var(--width) / 2);
+    width: var(--width);
+    height: 60%;
+    border-color: var(--black-key);
+    border-radius: 0 0 3px 3px;
+    background: var(--black-key);
+}
+
+.key.lit {
+    border-color: var(--fundamental);
+    background: var(--fundamental);
+}
+
+/* Above the neighbouring keys, which are narrower than the label on phones. */
+.key span {
+    position: absolute;
+    z-index: 2;
+    bottom: 4px;
+    left: 50%;
+    color: var(--key-label);
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0.6;
+    transform: translateX(-50%);
+}
+
+.key .landmark {
+    font-weight: 600;
+    opacity: 1;
+}
+
+.key.black span {
+    color: var(--black-key-label);
+    font-size: 9px;
+}
+
+.key.lit span {
+    color: #191919;
+    opacity: 1;
+}
+
+/* Names that no longer fit on their key are left out. */
+@container (max-width: 860px) {
+    .key.black span {
+        display: none;
+    }
+}
+
+@container (max-width: 580px) {
+    .key span:not(.landmark) {
+        display: none;
+    }
+}
+
 .workspace {
     display: grid;
     flex: 1;
@@ -410,7 +499,7 @@ dd {
 }
 
 /* Short windows, e.g. on a laptop: tighten up so everything still fits without scrolling. */
-@media (max-height: 840px) and (min-width: 961px) {
+@media (max-height: 960px) and (min-width: 961px) {
     body {
         gap: 10px;
         padding: 12px 20px;
@@ -432,12 +521,16 @@ dd {
         font-size: 26px;
     }
 
+    #keyboard {
+        height: 56px;
+    }
+
     .canvas-box {
-        min-height: 110px;
+        min-height: 100px;
     }
 
     .plot:last-child .canvas-box {
-        min-height: 160px;
+        min-height: 138px;
     }
 }
 

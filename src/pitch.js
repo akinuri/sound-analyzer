@@ -25,7 +25,7 @@ const TOLERANCE = 0.05;
 // Below this many samples, dips need the finer interpolation. C8 has a period of only ~11 samples.
 const SHORT_LAG = 64;
 
-const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+export const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 
 /** Longest lag to test, in samples. @param {number} sampleRate */
 function maxLag(sampleRate) {
@@ -244,12 +244,13 @@ export class PitchSmoother {
 /**
  * Nearest equal-tempered note, with A4 = 440 Hz.
  * @param {number} frequency
- * @returns {{ name: string, frequency: number, cents: number }}
+ * @returns {{ midi: number, name: string, frequency: number, cents: number }} midi: note number, 60 = C4
  */
 export function nearestNote(frequency) {
     const exact = 69 + 12 * Math.log2(frequency / 440);
     const midi = Math.round(exact);
     return {
+        midi,
         name: NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1),
         frequency: 440 * 2 ** ((midi - 69) / 12),
         cents: (exact - midi) * 100,

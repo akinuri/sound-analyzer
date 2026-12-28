@@ -4,6 +4,7 @@
 
 import { MicrophoneInput, rms } from "./audio.js";
 import { NoteHistory, signed } from "./history.js";
+import { Keyboard } from "./keyboard.js";
 import { MEASURE_DURATION_MS, RoomNoise } from "./noise.js";
 import { detectPitch, highPass, nearestNote, PitchSmoother, pitchWindowSize } from "./pitch.js";
 import { SpectrumPlot, WaveformPlot } from "./visualizer.js";
@@ -21,6 +22,7 @@ const waveform = new WaveformPlot($("waveform"));
 const spectrum = new SpectrumPlot($("spectrum"));
 const history = new NoteHistory($("history"), $("clear-history"));
 const noise = new RoomNoise();
+const keyboard = new Keyboard($("keyboard"));
 
 let running = false;
 let info = null;
@@ -54,9 +56,11 @@ function showPitch() {
         setReading("frequency", null, null);
         setReading("note", null, null);
         setReading("deviation", null, null);
+        keyboard.show(null);
         return;
     }
     const note = nearestNote(fundamental);
+    keyboard.show(note.midi);
     setReading("frequency", `${fundamental.toFixed(2)} Hz`, `Period ${(1000 / fundamental).toFixed(3)} ms`);
     setReading("note", note.name, `${note.frequency.toFixed(2)} Hz`);
     setReading("deviation", `${signed(note.cents, 1)} cents`, `${signed(fundamental - note.frequency, 2)} Hz`);

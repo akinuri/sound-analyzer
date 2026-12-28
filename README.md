@@ -21,6 +21,6 @@ Steady noise is then ignored. Measure again after moving the microphone.
 
 ## Screenshot
 
-A synthetic 55 Hz test tone. Its strongest peak is at 110 Hz, but the fundamental is still 55 Hz.
+A synthetic 110 Hz test tone. Its strongest peak is at 220 Hz, but the fundamental is still 110 Hz.
 
-![Sound Analyzer showing a 55 Hz tone](screenshot.png)
+![Sound Analyzer showing a 110 Hz tone](screenshot.png)
