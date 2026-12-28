@@ -104,7 +104,6 @@ button {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-width: 184px;
     padding: 11px 16px;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -128,6 +127,19 @@ button:active:enabled {
 :focus-visible {
     outline: 2px solid var(--signal);
     outline-offset: 2px;
+}
+
+/* As wide as its longest text, so the button keeps its width when the text changes. */
+.label {
+    display: inline-grid;
+    text-align: center;
+}
+
+.label::after {
+    height: 0;
+    overflow: hidden;
+    content: attr(data-widest);
+    visibility: hidden;
 }
 
 .icon {
@@ -198,7 +210,6 @@ button.recording:hover:enabled {
 }
 
 #theme {
-    min-width: 0;
     padding-inline: 13px;
 }
 
@@ -209,7 +220,6 @@ button.recording:hover:enabled {
 }
 
 button.small {
-    min-width: 0;
     padding: 5px 12px;
     font-size: 13px;
 }
@@ -540,19 +550,14 @@ dd {
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 880px) {
     header {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .actions button {
-        flex: 1 1 0;
-        min-width: 0;
-    }
-
     .actions #theme {
-        flex: none;
+        margin-left: auto;
     }
 }
 
@@ -583,6 +588,7 @@ dd {
     }
 
     .actions button {
+        flex: 1;
         gap: 6px;
         padding-inline: 6px;
         font-size: clamp(13px, 3.9vw, 14px);

@@ -181,7 +181,7 @@ function describeError(error) {
 function showRecording() {
     $("record").disabled = !running;
     $("record").classList.toggle("recording", input.isRecording);
-    $("record-label").textContent = input.isRecording ? "Save recording" : "Record";
+    $("record-label").textContent = input.isRecording ? "Save" : "Record";
 }
 
 function saveRecording() {
