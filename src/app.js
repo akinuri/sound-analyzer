@@ -58,8 +58,8 @@ function showPitch() {
     }
     const note = nearestNote(fundamental);
     setReading("frequency", `${fundamental.toFixed(2)} Hz`, `Period ${(1000 / fundamental).toFixed(3)} ms`);
-    setReading("note", note.name, "A4 = 440 Hz");
-    setReading("deviation", `${signed(note.cents, 1)} cents`, `From ${note.frequency.toFixed(2)} Hz`);
+    setReading("note", note.name, `${note.frequency.toFixed(2)} Hz`);
+    setReading("deviation", `${signed(note.cents, 1)} cents`, `${signed(fundamental - note.frequency, 2)} Hz`);
 }
 
 /** Runs on the ticker, slower than the plots: faster is unreadable, and pitch detection is heavy. */
