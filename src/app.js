@@ -11,9 +11,6 @@ import { SpectrumPlot, WaveformPlot } from "./visualizer.js";
 // Silence threshold until the room noise is measured. In dBFS: 0 is the loudest the input can represent.
 const DEFAULT_SILENCE_DB = -65;
 
-// Numbers update slower than the plots: faster is unreadable, and pitch detection is the heavy part.
-const MEASURE_INTERVAL_MS = 50;
-
 const EMPTY = "–";
 
 const $ = (id) => document.getElementById(id);
@@ -31,7 +28,8 @@ let info = null;
 let useNoise = false;
 /** With a reference, pitch detection ignores everything below this. In Hz; 0 = ignore nothing. */
 let cutoff = 0;
-let lastMeasured = 0;
+/** @type {Worker | null} */
+let ticker = null;
 let isSilent = true;
 /** @type {number | null} */
 let fundamental = null;
@@ -64,8 +62,13 @@ function showPitch() {
     setReading("deviation", `${signed(note.cents, 1)} cents`, `From ${note.frequency.toFixed(2)} Hz`);
 }
 
-/** @param {Float32Array} samples @param {Float32Array} bins spectrum */
-function measure(samples, bins) {
+/** Runs on the ticker, slower than the plots: faster is unreadable, and pitch detection is heavy. */
+function measure() {
+    if (!running) {
+        return;
+    }
+    const samples = input.readSamples();
+    const bins = input.readSpectrum();
     // Only the newest samples, so readings react quickly.
     const recent = samples.subarray(-pitchWindowSize(info.sampleRate));
     const level = rms(recent);
@@ -118,25 +121,18 @@ function measure(samples, bins) {
     }
 }
 
-/** @param {number} now */
-function frame(now) {
+function draw() {
     if (!running) {
         return;
     }
-    const samples = input.readSamples();
-    const bins = input.readSpectrum();
-    if (now - lastMeasured >= MEASURE_INTERVAL_MS) {
-        lastMeasured = now;
-        measure(samples, bins);
-    }
-    waveform.draw(samples, info.sampleRate);
-    spectrum.draw(bins, {
+    waveform.draw(input.readSamples(), info.sampleRate);
+    spectrum.draw(input.readSpectrum(), {
         binHz: info.binHz,
         fundamental,
         showPeaks: !isSilent && !noise.isMeasuring,
         noise: useNoise ? noise.plotData : null,
     });
-    requestAnimationFrame(frame);
+    requestAnimationFrame(draw);
 }
 
 function showInfo() {
@@ -191,7 +187,9 @@ async function start() {
         showNoise();
         $("toggle").textContent = "Stop microphone";
         $("toggle").classList.remove("primary");
-        requestAnimationFrame(frame);
+        ticker = new Worker(new URL("./ticker.js", import.meta.url));
+        ticker.addEventListener("message", measure);
+        requestAnimationFrame(draw);
     } catch (error) {
         console.error(error);
         setStatus(describeError(error), "error");
@@ -201,6 +199,8 @@ async function start() {
 
 function stop() {
     running = false;
+    ticker?.terminate();
+    ticker = null;
     input.stop();
     info = null;
     fundamental = null;
