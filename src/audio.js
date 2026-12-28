@@ -2,6 +2,8 @@
  * Microphone capture. Hands out raw samples and FFT data; knows nothing about pitch or drawing.
  */
 
+import { WavRecorder } from "./recorder.js";
+
 /*
  * FFT size is a trade-off: bin spacing = sampleRate / FFT_SIZE. At 48 kHz, 16384 samples give
  * 2.9 Hz bins, enough to separate the partials of the lowest piano note (27.5 Hz apart). The cost
@@ -26,6 +28,10 @@ export class MicrophoneInput {
     #context = null;
     /** @type {AnalyserNode | null} */
     #analyser = null;
+    /** @type {MediaStreamAudioSourceNode | null} */
+    #source = null;
+    /** @type {WavRecorder | null} */
+    #recorder = null;
 
     #samples = new Float32Array(FFT_SIZE);
     #spectrum = new Float32Array(FFT_SIZE / 2);
@@ -47,7 +53,8 @@ export class MicrophoneInput {
                 smoothingTimeConstant: SPECTRUM_SMOOTHING,
             });
             // Not connected to the speakers, which would cause feedback.
-            this.#context.createMediaStreamSource(this.#stream).connect(this.#analyser);
+            this.#source = this.#context.createMediaStreamSource(this.#stream);
+            this.#source.connect(this.#analyser);
             await this.#context.resume();
             this.#stream.getAudioTracks()[0].addEventListener("ended", onLost);
         } catch (error) {
@@ -62,6 +69,23 @@ export class MicrophoneInput {
         this.#stream = null;
         this.#context = null;
         this.#analyser = null;
+        this.#source = null;
+        this.#recorder = null;
+    }
+
+    get isRecording() {
+        return this.#recorder !== null;
+    }
+
+    async startRecording() {
+        this.#recorder = await WavRecorder.start(this.#source);
+    }
+
+    /** @returns {Blob} WAV file */
+    stopRecording() {
+        const file = this.#recorder.stop();
+        this.#recorder = null;
+        return file;
     }
 
     get info() {

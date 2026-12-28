@@ -297,8 +297,12 @@ dd {
         gap: 12px;
     }
 
+    .actions {
+        flex-wrap: wrap;
+    }
+
     .actions button {
-        flex: 1;
+        flex: 1 1 40%;
         min-width: 0;
         padding-inline: 8px;
     }

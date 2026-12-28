@@ -173,6 +173,22 @@ function describeError(error) {
     }
 }
 
+function showRecording() {
+    $("record").disabled = !running;
+    $("record").textContent = input.isRecording ? "Save recording" : "Record";
+}
+
+function saveRecording() {
+    const url = URL.createObjectURL(input.stopRecording());
+    const link = document.createElement("a");
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    link.href = url;
+    link.download = `recording-${local.toISOString().slice(0, 19).replace(/[T:]/g, "-")}.wav`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 async function start() {
     $("toggle").disabled = true;
     setStatus("Waiting for the microphone…");
@@ -185,6 +201,7 @@ async function start() {
         running = true;
         showInfo();
         showNoise();
+        showRecording();
         $("toggle").textContent = "Stop microphone";
         $("toggle").classList.remove("primary");
         ticker = new Worker(new URL("./ticker.js", import.meta.url));
@@ -198,6 +215,9 @@ async function start() {
 }
 
 function stop() {
+    if (input.isRecording) {
+        saveRecording();
+    }
     running = false;
     ticker?.terminate();
     ticker = null;
@@ -209,6 +229,7 @@ function stop() {
     noise.cancelMeasuring();
     showInfo();
     showNoise();
+    showRecording();
     showPitch();
     setReading("level", null, null);
     waveform.draw(null);
@@ -217,6 +238,20 @@ function stop() {
     $("toggle").classList.add("primary");
     setStatus("Microphone is off.");
 }
+
+$("record").addEventListener("click", async () => {
+    if (input.isRecording) {
+        saveRecording();
+    } else {
+        $("record").disabled = true;
+        try {
+            await input.startRecording();
+        } catch (error) {
+            console.error(error);
+        }
+    }
+    showRecording();
+});
 
 $("measure-noise").addEventListener("click", () => {
     noise.startMeasuring();
