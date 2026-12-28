@@ -113,8 +113,22 @@ main {
     gap: 16px;
 }
 
+.workspace {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+}
+
+.plots {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
 .reading,
-.plot {
+.plot,
+.history {
     padding: 14px 16px;
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -163,6 +177,63 @@ canvas {
     min-height: 260px;
 }
 
+.history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.history-header button {
+    min-width: 0;
+    padding: 5px 12px;
+    font-size: 13px;
+}
+
+/* Scrolls inside its box, so new notes never stretch the page. */
+.history-list {
+    flex: 1;
+    min-height: 260px;
+    overflow-y: auto;
+    contain: size;
+    scrollbar-gutter: stable;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    table-layout: fixed;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 500;
+}
+
+th,
+td {
+    padding: 5px 4px;
+    border-bottom: 1px solid var(--grid);
+    text-align: right;
+}
+
+th:first-child,
+td:first-child {
+    width: 26%;
+    padding-left: 0;
+    text-align: left;
+}
+
 dl {
     display: flex;
     flex-wrap: wrap;
@@ -182,6 +253,12 @@ dt {
 
 dd {
     font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 960px) {
+    .workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 @media (max-width: 760px) {

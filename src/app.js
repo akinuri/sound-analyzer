@@ -3,6 +3,7 @@
  */
 
 import { MicrophoneInput, rms } from "./audio.js";
+import { NoteHistory, signed } from "./history.js";
 import { detectPitch, nearestNote, PitchSmoother, pitchWindowSize } from "./pitch.js";
 import { SpectrumPlot, WaveformPlot } from "./visualizer.js";
 
@@ -20,6 +21,7 @@ const input = new MicrophoneInput();
 const smoother = new PitchSmoother();
 const waveform = new WaveformPlot($("waveform"));
 const spectrum = new SpectrumPlot($("spectrum"));
+const history = new NoteHistory($("history"), $("clear-history"));
 
 let running = false;
 let info = null;
@@ -41,15 +43,6 @@ function setReading(id, value, detail) {
     $(id).textContent = value ?? EMPTY;
     $(`${id}-detail`).textContent = detail ?? EMPTY;
     $(id).closest(".reading").classList.toggle("empty", value === null);
-}
-
-/** @param {number} value @param {number} digits */
-function signed(value, digits) {
-    const text = Math.abs(value).toFixed(digits);
-    if (Number(text) === 0) {
-        return text;
-    }
-    return (value < 0 ? "−" : "+") + text;
 }
 
 function showPitch() {
@@ -80,6 +73,7 @@ function measure(samples) {
         fundamental = smoother.push(detectPitch(recent, info.sampleRate));
     }
 
+    history.add(fundamental, db);
     showPitch();
     setReading("level", level > 0 ? `${signed(db, 1)} dBFS` : "−∞ dBFS", `Amplitude ${level.toFixed(4)}`);
     if (isSilent) {
@@ -157,6 +151,7 @@ function stop() {
     info = null;
     fundamental = null;
     smoother.reset();
+    history.endNote();
     showInfo();
     showPitch();
     setReading("level", null, null);

@@ -42,15 +42,34 @@
             </div>
         </section>
 
-        <section class="plot">
-            <h2>Waveform</h2>
-            <canvas id="waveform" role="img" aria-label="Live waveform: amplitude over 30 milliseconds"></canvas>
-        </section>
+        <div class="workspace">
+            <div class="plots">
+                <section class="plot">
+                    <h2>Waveform</h2>
+                    <canvas id="waveform" role="img" aria-label="Live waveform: amplitude over 30 milliseconds"></canvas>
+                </section>
 
-        <section class="plot">
-            <h2>Frequency spectrum</h2>
-            <canvas id="spectrum" role="img" aria-label="Live spectrum: magnitude in decibels from 20 Hz to 20 kHz"></canvas>
-        </section>
+                <section class="plot">
+                    <h2>Frequency spectrum</h2>
+                    <canvas id="spectrum" role="img" aria-label="Live spectrum: magnitude in decibels from 20 Hz to 20 kHz"></canvas>
+                </section>
+            </div>
+
+            <section class="history">
+                <div class="history-header">
+                    <h2>Note history</h2>
+                    <button id="clear-history" type="button" disabled>Clear</button>
+                </div>
+                <div class="history-list" tabindex="0">
+                    <table>
+                        <thead>
+                            <tr><th>Time</th><th>Note</th><th>Hz</th><th>Cents</th><th>dBFS</th></tr>
+                        </thead>
+                        <tbody id="history"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
     </main>
 
     <footer>

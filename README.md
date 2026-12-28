@@ -1,7 +1,8 @@
 # Sound Analyzer
 
 Play a note on a keyboard near your microphone and see its physical properties live: fundamental
-frequency, level, waveform and spectrum. One note at a time. Audio never leaves the browser.
+frequency, level, waveform, spectrum and a history of played notes. One note at a time.
+Audio never leaves the browser.
 
 ## Run
 
