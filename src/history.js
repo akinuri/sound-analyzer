@@ -21,6 +21,11 @@ const STRIKE_READINGS = 3;
 // different key would first log the old note again.
 const SETTLE_READINGS = 6;
 
+// When a key is released, the fundamental can die out before its overtones, so the pitch seems to
+// jump an octave up for a moment. An overtone of a fading note must hold this long to count.
+const FADE_READINGS = 8;
+const FADE_DB = 3;
+
 /** @param {number} a @param {number} b */
 function centsApart(a, b) {
     return Math.abs(1200 * Math.log2(a / b));
@@ -72,6 +77,7 @@ export class NoteHistory {
 
         if (this.#current && centsApart(frequency, this.#current.frequency) < SAME_NOTE_CENTS) {
             this.#candidate.count = 0;
+            this.#current.lastDb = strikeDb;
             if (this.#readingsSinceStrike === Infinity) {
                 this.#update(frequency, db);
             } else if (this.#readingsSinceStrike >= SETTLE_READINGS) {
@@ -83,9 +89,19 @@ export class NoteHistory {
         const steady = this.#candidate.count > 0
             && centsApart(frequency, this.#candidate.frequency) < SAME_NOTE_CENTS;
         this.#candidate = { frequency, count: steady ? this.#candidate.count + 1 : 1 };
-        if (this.#candidate.count >= STABLE_READINGS) {
+        const needed = this.#isFadingOvertone(frequency, strikeDb) ? FADE_READINGS : STABLE_READINGS;
+        if (this.#candidate.count >= needed) {
             this.#log(frequency, db);
         }
+    }
+
+    /** @param {number} frequency @param {number} strikeDb */
+    #isFadingOvertone(frequency, strikeDb) {
+        if (!this.#current || strikeDb > this.#current.lastDb - FADE_DB) {
+            return false;
+        }
+        const multiple = Math.round(frequency / this.#current.frequency);
+        return multiple >= 2 && centsApart(frequency, this.#current.frequency * multiple) < SAME_NOTE_CENTS;
     }
 
     /** Notes after this are new ones, even if the pitch is the same. */
@@ -121,7 +137,7 @@ export class NoteHistory {
         }
         this.#clearButton.disabled = false;
 
-        this.#current = { row, frequency, readings: [], db: -Infinity };
+        this.#current = { row, frequency, readings: [], db: -Infinity, lastDb: this.#levels.at(-1) };
         this.#candidate.count = 0;
         this.#levels = this.#levels.slice(-1);
         this.#readingsSinceStrike = Infinity;
