@@ -2,30 +2,42 @@
     color-scheme: light dark;
     --page: #f1f2f4;
     --surface: #ffffff;
+    --hover: #f3f5f7;
+    --pressed: #e8ebee;
     --border: #dcdfe3;
+    --border-hover: #bfc5cc;
     --grid: #e6e8eb;
     --text: #1d2024;
     --muted: #626870;
     --signal: #257de0;
     --fundamental: #f47230;
     --primary: #1b64be;
+    --primary-hover: #1757ac;
+    --primary-pressed: #0f4a96;
     --active: #006c10;
     --error: #b92829;
+    --recording: #dc3c3d;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
         --page: #202327;
         --surface: #292d32;
+        --hover: #32373d;
+        --pressed: #3a4047;
         --border: #3b4047;
+        --border-hover: #58606a;
         --grid: #383d44;
         --text: #eceef0;
         --muted: #a3a9b1;
         --signal: #338ced;
         --fundamental: #e76624;
         --primary: #2370cd;
+        --primary-hover: #2b7bdb;
+        --primary-pressed: #1b64be;
         --active: #4cc75f;
         --error: #f58a8a;
+        --recording: #eb6263;
     }
 }
 
@@ -78,9 +90,13 @@ h2 {
 }
 
 button {
+    display: inline-flex;
     flex: none;
-    min-width: 160px;
-    padding: 11px 18px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 184px;
+    padding: 11px 16px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--surface);
@@ -88,18 +104,76 @@ button {
     font: inherit;
     font-weight: 500;
     user-select: none;
+    transition: background-color 0.12s, border-color 0.12s;
 }
 
-button.small {
-    min-width: 0;
-    padding: 5px 12px;
-    font-size: 13px;
+button:hover:enabled {
+    border-color: var(--border-hover);
+    background: var(--hover);
+}
+
+button:active:enabled {
+    background: var(--pressed);
+}
+
+:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+}
+
+.icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.record-dot {
+    fill: var(--recording);
+    stroke: none;
+}
+
+button.recording {
+    border-color: var(--recording);
+}
+
+button.recording:hover:enabled {
+    border-color: var(--recording);
+}
+
+.recording .record-dot {
+    animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    50% {
+        opacity: 0.3;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recording .record-dot {
+        animation: none;
+    }
 }
 
 button.primary {
     border-color: transparent;
     background: var(--primary);
     color: #ffffff;
+}
+
+button.primary:hover:enabled {
+    border-color: transparent;
+    background: var(--primary-hover);
+}
+
+button.primary:active:enabled {
+    background: var(--primary-pressed);
 }
 
 button:disabled {
@@ -221,7 +295,9 @@ canvas {
     min-height: 260px;
     overflow-y: auto;
     contain: size;
+    scrollbar-color: var(--border-hover) transparent;
     scrollbar-gutter: stable;
+    scrollbar-width: thin;
 }
 
 table {
@@ -304,7 +380,9 @@ dd {
     .actions button {
         flex: 1 1 40%;
         min-width: 0;
-        padding-inline: 8px;
+        gap: 6px;
+        padding-inline: 6px;
+        font-size: 14px;
     }
 
     /* Room for a two-line message, so a long error doesn't move the page. */

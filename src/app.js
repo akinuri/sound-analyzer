@@ -175,7 +175,8 @@ function describeError(error) {
 
 function showRecording() {
     $("record").disabled = !running;
-    $("record").textContent = input.isRecording ? "Save recording" : "Record";
+    $("record").classList.toggle("recording", input.isRecording);
+    $("record-label").textContent = input.isRecording ? "Save recording" : "Record";
 }
 
 function saveRecording() {
@@ -202,7 +203,7 @@ async function start() {
         showInfo();
         showNoise();
         showRecording();
-        $("toggle").textContent = "Stop microphone";
+        $("toggle-label").textContent = "Stop microphone";
         $("toggle").classList.remove("primary");
         ticker = new Worker(new URL("./ticker.js", import.meta.url));
         ticker.addEventListener("message", measure);
@@ -234,7 +235,7 @@ function stop() {
     setReading("level", null, null);
     waveform.draw(null);
     spectrum.draw(null);
-    $("toggle").textContent = "Start microphone";
+    $("toggle-label").textContent = "Start microphone";
     $("toggle").classList.add("primary");
     setStatus("Microphone is off.");
 }

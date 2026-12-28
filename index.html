@@ -16,9 +16,18 @@
             <p id="status" role="status">Microphone is off.</p>
         </div>
         <div class="actions">
-            <button id="measure-noise" type="button" disabled>Measure room noise</button>
-            <button id="record" type="button" disabled>Record</button>
-            <button id="toggle" class="primary" type="button">Start microphone</button>
+            <button id="measure-noise" type="button" disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
+                Measure room noise
+            </button>
+            <button id="record" type="button" disabled>
+                <svg class="icon record-dot" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>
+                <span id="record-label">Record</span>
+            </button>
+            <button id="toggle" class="primary" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                <span id="toggle-label">Start microphone</span>
+            </button>
         </div>
     </header>
 
