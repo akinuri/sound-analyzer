@@ -14,6 +14,11 @@ npx http-server -c-1
 
 Open http://localhost:8080 and press **Start microphone**.
 
+## Room noise
+
+If a fan or hum gets in the way, press **Measure room noise** and stay quiet for about 3 seconds.
+Steady noise is then ignored. Measure again after moving the microphone.
+
 ## Screenshot
 
 A synthetic 55 Hz test tone. Its strongest peak is at 110 Hz, but the fundamental is still 55 Hz.

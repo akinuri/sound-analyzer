@@ -60,9 +60,10 @@ export class NoteHistory {
      * Call once per measurement.
      * @param {number | null} frequency smoothed fundamental
      * @param {number} db level
+     * @param {number} strikeDb level without rumble, in which a new strike shows clearly
      */
-    add(frequency, db) {
-        this.#watchForStrike(db);
+    add(frequency, db, strikeDb) {
+        this.#watchForStrike(strikeDb);
         if (frequency === null) {
             // Keep the current note: a fading one drops in and out before it's gone.
             this.#candidate.count = 0;
@@ -122,7 +123,7 @@ export class NoteHistory {
 
         this.#current = { row, frequency, readings: [], db: -Infinity };
         this.#candidate.count = 0;
-        this.#levels = [db];
+        this.#levels = this.#levels.slice(-1);
         this.#readingsSinceStrike = Infinity;
         this.#update(frequency, db);
     }

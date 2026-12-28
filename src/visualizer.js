@@ -195,16 +195,22 @@ export class SpectrumPlot extends Plot {
     #binHz = 0;
     #fundamental = null;
     #showPeaks = false;
+    #noise = null;
 
     /**
      * @param {Float32Array | null} spectrum null draws the empty axes
-     * @param {{ binHz: number, fundamental: number | null, showPeaks: boolean }} [options]
+     * @param {object} [options]
+     * @param {number} [options.binHz]
+     * @param {number | null} [options.fundamental]
+     * @param {boolean} [options.showPeaks]
+     * @param {{ spectrum: number[], ceiling: Float32Array } | null} [options.noise]
      */
-    draw(spectrum, { binHz, fundamental, showPeaks } = { binHz: 0, fundamental: null, showPeaks: false }) {
+    draw(spectrum, { binHz = 0, fundamental = null, showPeaks = false, noise = null } = {}) {
         this.#spectrum = spectrum;
         this.#binHz = binHz;
         this.#fundamental = fundamental;
         this.#showPeaks = showPeaks;
+        this.#noise = noise;
         this.redraw();
     }
 
@@ -231,7 +237,10 @@ export class SpectrumPlot extends Plot {
             return;
         }
         this.#drawFundamental();
-        this.#drawCurve();
+        if (this.#noise) {
+            this.#drawCurve(this.#noise.spectrum, this.colors.muted, 1);
+        }
+        this.#drawCurve(this.#spectrum, this.colors.signal, 2);
         if (this.#showPeaks) {
             this.#drawPeaks();
         }
@@ -249,12 +258,12 @@ export class SpectrumPlot extends Plot {
         this.label("fundamental", x, this.top - 8, x < this.left + 40 ? "left" : "center", this.colors.text);
     }
 
-    #drawCurve() {
+    /** @param {ArrayLike<number>} spectrum @param {string} color @param {number} width */
+    #drawCurve(spectrum, color, width) {
         const { ctx } = this;
-        const spectrum = this.#spectrum;
         const lastBin = Math.min(spectrum.length - 1, Math.floor(SPECTRUM_MAX_HZ / this.#binHz));
-        ctx.strokeStyle = this.colors.signal;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
         ctx.beginPath();
         // High up, many bins share one pixel: keep the loudest so no peak is lost.
         let column = null;
@@ -279,7 +288,7 @@ export class SpectrumPlot extends Plot {
         const { ctx } = this;
         /** @type {{ left: number, right: number, y: number }[]} */
         const placed = [];
-        for (const peak of findPeaks(this.#spectrum, this.#binHz)) {
+        for (const peak of findPeaks(this.#spectrum, this.#binHz, this.#noise?.ceiling)) {
             const x = this.#x(peak.hz);
             const y = this.#y(peak.db);
             ctx.fillStyle = this.colors.signal;
@@ -313,15 +322,16 @@ export class SpectrumPlot extends Plot {
  * be the fundamental.
  * @param {Float32Array} spectrum dB per bin
  * @param {number} binHz
+ * @param {Float32Array} [ceiling] room noise per bin; peaks must rise above it
  * @returns {{ hz: number, db: number }[]}
  */
-function findPeaks(spectrum, binHz) {
+function findPeaks(spectrum, binHz, ceiling) {
     const first = Math.ceil(SPECTRUM_MIN_HZ / binHz);
     const last = Math.min(spectrum.length - 2, Math.floor(SPECTRUM_MAX_HZ / binHz));
     const peaks = [];
     for (let bin = first; bin <= last; bin++) {
         const db = spectrum[bin];
-        if (db <= spectrum[bin - 1] || db < spectrum[bin + 1]) {
+        if (db <= spectrum[bin - 1] || db < spectrum[bin + 1] || (ceiling && db <= ceiling[bin])) {
             continue;
         }
         // Must be the highest point nearby and stand clear of a valley on both sides.

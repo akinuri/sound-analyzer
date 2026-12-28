@@ -15,7 +15,10 @@
             <h1>Sound Analyzer</h1>
             <p id="status" role="status">Microphone is off.</p>
         </div>
-        <button id="toggle" class="primary" type="button">Start microphone</button>
+        <div class="actions">
+            <button id="measure-noise" type="button" disabled>Measure room noise</button>
+            <button id="toggle" class="primary" type="button">Start microphone</button>
+        </div>
     </header>
 
     <main>
@@ -50,15 +53,18 @@
                 </section>
 
                 <section class="plot">
-                    <h2>Frequency spectrum</h2>
+                    <div class="panel-header">
+                        <h2>Frequency spectrum</h2>
+                        <span id="noise-key" class="empty">Room noise</span>
+                    </div>
                     <canvas id="spectrum" role="img" aria-label="Live spectrum: magnitude in decibels from 20 Hz to 20 kHz"></canvas>
                 </section>
             </div>
 
             <section class="history">
-                <div class="history-header">
+                <div class="panel-header">
                     <h2>Note history</h2>
-                    <button id="clear-history" type="button" disabled>Clear</button>
+                    <button id="clear-history" class="small" type="button" disabled>Clear</button>
                 </div>
                 <div class="history-list" tabindex="0">
                     <table>
@@ -78,6 +84,10 @@
             <div><dt>Sample rate</dt><dd id="sample-rate">–</dd></div>
             <div><dt>FFT resolution</dt><dd id="fft">–</dd></div>
             <div><dt>Browser voice processing</dt><dd id="processing">–</dd></div>
+            <div>
+                <dt>Room noise</dt><dd id="noise">not measured</dd>
+                <dd><button id="clear-noise" class="small" type="button" disabled>Clear</button></dd>
+            </div>
         </dl>
     </footer>
 </body>

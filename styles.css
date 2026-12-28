@@ -90,6 +90,12 @@ button {
     user-select: none;
 }
 
+button.small {
+    min-width: 0;
+    padding: 5px 12px;
+    font-size: 13px;
+}
+
 button.primary {
     border-color: transparent;
     background: var(--primary);
@@ -98,6 +104,11 @@ button.primary {
 
 button:disabled {
     opacity: 0.5;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
 }
 
 main {
@@ -149,7 +160,8 @@ main {
     font-variant-numeric: tabular-nums;
 }
 
-.reading.empty {
+.reading.empty,
+#noise-key.empty {
     opacity: 0.5;
 }
 
@@ -183,16 +195,24 @@ canvas {
     gap: 8px;
 }
 
-.history-header {
+.panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
-.history-header button {
-    min-width: 0;
-    padding: 5px 12px;
+#noise-key {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
     font-size: 13px;
+}
+
+#noise-key::before {
+    width: 16px;
+    border-top: 1px solid var(--muted);
+    content: "";
 }
 
 /* Scrolls inside its box, so new notes never stretch the page. */
@@ -244,6 +264,7 @@ dl {
 
 dl > div {
     display: flex;
+    align-items: center;
     gap: 6px;
 }
 
@@ -274,6 +295,12 @@ dd {
     .readings {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
+    }
+
+    .actions button {
+        flex: 1;
+        min-width: 0;
+        padding-inline: 8px;
     }
 
     /* Room for a two-line message, so a long error doesn't move the page. */

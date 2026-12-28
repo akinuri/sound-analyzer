@@ -42,6 +42,42 @@ export function pitchWindowSize(sampleRate) {
 }
 
 /**
+ * Removes what lies below a frequency (24 dB per octave), so rumble can't hide a note's repetition.
+ * Used for measuring only; the plots show the original sound.
+ * @param {Float32Array} samples
+ * @param {number} sampleRate
+ * @param {number} cutoff in Hz
+ * @returns {Float32Array}
+ */
+export function highPass(samples, sampleRate, cutoff) {
+    const output = Float32Array.from(samples);
+    const angle = 2 * Math.PI * cutoff / sampleRate;
+    const cos = Math.cos(angle);
+    // Two second-order sections with these Q values make a fourth-order Butterworth filter.
+    for (const q of [0.5412, 1.3066]) {
+        const alpha = Math.sin(angle) / (2 * q);
+        const a0 = 1 + alpha;
+        const b0 = (1 + cos) / 2 / a0;
+        const a1 = -2 * cos / a0;
+        const a2 = (1 - alpha) / a0;
+        let x1 = output[0];
+        let x2 = x1;
+        let y1 = 0;
+        let y2 = 0;
+        for (let i = 0; i < output.length; i++) {
+            const x = output[i];
+            const y = b0 * (x - 2 * x1 + x2) - a1 * y1 - a2 * y2;
+            x2 = x1;
+            x1 = x;
+            y2 = y1;
+            y1 = y;
+            output[i] = y;
+        }
+    }
+    return output;
+}
+
+/**
  * Fits a parabola through three neighbouring points to find the turning point between samples.
  * @param {ArrayLike<number>} data
  * @param {number} i index of the lowest (or highest) sample
