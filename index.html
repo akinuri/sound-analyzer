@@ -64,7 +64,9 @@
             <div class="plots">
                 <section class="plot">
                     <h2>Waveform</h2>
-                    <canvas id="waveform" role="img" aria-label="Live waveform: amplitude over 30 milliseconds"></canvas>
+                    <div class="canvas-box">
+                        <canvas id="waveform" role="img" aria-label="Live waveform: amplitude over 30 milliseconds"></canvas>
+                    </div>
                 </section>
 
                 <section class="plot">
@@ -72,7 +74,9 @@
                         <h2>Frequency spectrum</h2>
                         <span id="noise-key" class="empty">Room noise</span>
                     </div>
-                    <canvas id="spectrum" role="img" aria-label="Live spectrum: magnitude in decibels from 20 Hz to 20 kHz"></canvas>
+                    <div class="canvas-box">
+                        <canvas id="spectrum" role="img" aria-label="Live spectrum: magnitude in decibels from 20 Hz to 20 kHz"></canvas>
+                    </div>
                 </section>
             </div>
 

@@ -14,6 +14,8 @@ const SPECTRUM_MIN_HZ = 20;
 const SPECTRUM_MAX_HZ = 20000;
 const SPECTRUM_MIN_DB = -120;
 const SPECTRUM_MAX_DB = 0;
+// Below this width in pixels, only every tenfold step gets a label, so they don't run together.
+const NARROW_PLOT = 300;
 const FREQUENCY_TICKS = [
     [20, "20"], [50, "50"], [100, "100"], [200, "200"], [500, "500"],
     [1000, "1k"], [2000, "2k"], [5000, "5k"], [10000, "10k"], [20000, "20k"],
@@ -231,7 +233,8 @@ export class SpectrumPlot extends Plot {
             this.gridY(this.#y(db), db === 0 ? "0 dB" : `−${-db}`);
         }
         for (const [hz, label] of FREQUENCY_TICKS) {
-            this.gridX(this.#x(hz), label);
+            const isLabelled = this.width >= NARROW_PLOT || Number.isInteger(Math.log10(hz));
+            this.gridX(this.#x(hz), isLabelled ? label : "");
         }
         if (!this.#spectrum) {
             return;

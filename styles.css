@@ -49,7 +49,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    max-width: 1280px;
+    max-width: 1600px;
     min-height: 100vh;
     margin: 0 auto;
     padding: 20px;
@@ -263,6 +263,16 @@ main {
     background: var(--surface);
 }
 
+/* Values line up even when a title needs two lines. */
+.reading {
+    display: flex;
+    flex-direction: column;
+}
+
+.reading h2 {
+    margin-bottom: auto;
+}
+
 .value {
     font-size: clamp(22px, 2.8vw, 36px);
     font-variant-numeric: tabular-nums;
@@ -293,17 +303,21 @@ main {
     flex: 3;
 }
 
-/* The canvas fills its box without its own size ever pushing the layout. */
-canvas {
+/* Out of the flow: a canvas keeps its aspect ratio, which would otherwise push the layout. */
+.canvas-box {
+    position: relative;
     flex: 1;
-    width: 100%;
-    height: 0;
-    contain: size;
-    min-height: 180px;
+    min-height: 170px;
 }
 
-.plot:last-child canvas {
-    min-height: 260px;
+canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.plot:last-child .canvas-box {
+    min-height: 240px;
 }
 
 .history {
@@ -395,25 +409,80 @@ dd {
     font-variant-numeric: tabular-nums;
 }
 
+/* Short windows, e.g. on a laptop: tighten up so everything still fits without scrolling. */
+@media (max-height: 840px) and (min-width: 961px) {
+    body {
+        gap: 10px;
+        padding: 12px 20px;
+    }
+
+    main,
+    .workspace,
+    .plots {
+        gap: 10px;
+    }
+
+    .reading,
+    .plot,
+    .history {
+        padding: 8px 14px;
+    }
+
+    .value {
+        font-size: 26px;
+    }
+
+    .canvas-box {
+        min-height: 110px;
+    }
+
+    .plot:last-child .canvas-box {
+        min-height: 160px;
+    }
+}
+
 @media (max-width: 960px) {
     .workspace {
         grid-template-columns: minmax(0, 1fr);
     }
 }
 
-@media (max-width: 760px) {
-    body {
-        padding: 14px;
-    }
-
+@media (max-width: 900px) {
     header {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .readings {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+    .actions button {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .actions #theme {
+        flex: none;
+    }
+}
+
+@media (max-width: 740px) {
+    body {
+        padding: 14px;
+    }
+
+    header {
+        position: relative;
+    }
+
+    /* Keeps clear of the theme button, which sits to the right of the title and status. */
+    #status {
+        padding-right: 52px;
+    }
+
+    .actions #theme {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 44px;
+        height: 44px;
     }
 
     .actions {
@@ -421,20 +490,30 @@ dd {
     }
 
     .actions button {
-        flex: 1 1 40%;
-        min-width: 0;
         gap: 6px;
         padding-inline: 6px;
-        font-size: 14px;
+        font-size: clamp(13px, 3.9vw, 14px);
+        white-space: nowrap;
     }
 
-    .actions #theme {
-        flex: none;
-        padding-inline: 13px;
+    .actions #measure-noise {
+        flex-basis: 52%;
     }
 
-    /* Room for a two-line message, so a long error doesn't move the page. */
-    #status {
-        min-height: 2.8em;
+    .actions #record {
+        flex-basis: 38%;
+    }
+
+    .actions #toggle {
+        flex-basis: 60%;
+    }
+
+    .readings {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .value {
+        font-size: clamp(18px, 6vw, 24px);
     }
 }
