@@ -11,6 +11,9 @@ const VERSION = 1;
 const SETTLE_MS = 500;
 const MEASURE_MS = 2000;
 
+/** How long a measurement takes from click to result. */
+export const MEASURE_DURATION_MS = SETTLE_MS + MEASURE_MS;
+
 // Noise wavers around its average. Sound must exceed it by this much to count.
 const MARGIN_DB = 10;
 
@@ -87,7 +90,7 @@ export class RoomNoise {
         }
         recording.count++;
         recording.levels.push(db);
-        if (elapsed < SETTLE_MS + MEASURE_MS) {
+        if (elapsed < MEASURE_DURATION_MS) {
             return false;
         }
 

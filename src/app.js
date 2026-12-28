@@ -4,7 +4,7 @@
 
 import { MicrophoneInput, rms } from "./audio.js";
 import { NoteHistory, signed } from "./history.js";
-import { RoomNoise } from "./noise.js";
+import { MEASURE_DURATION_MS, RoomNoise } from "./noise.js";
 import { detectPitch, highPass, nearestNote, PitchSmoother, pitchWindowSize } from "./pitch.js";
 import { SpectrumPlot, WaveformPlot } from "./visualizer.js";
 
@@ -155,6 +155,7 @@ function showNoise() {
     $("noise").textContent = text;
     $("clear-noise").disabled = !noise.exists;
     $("measure-noise").disabled = !running || noise.isMeasuring;
+    $("measure-noise").classList.toggle("measuring", noise.isMeasuring);
     $("noise-key").classList.toggle("empty", !useNoise);
 }
 
@@ -254,6 +255,7 @@ $("record").addEventListener("click", async () => {
     showRecording();
 });
 
+$("measure-noise").style.setProperty("--duration", `${MEASURE_DURATION_MS}ms`);
 $("measure-noise").addEventListener("click", () => {
     noise.startMeasuring();
     showNoise();

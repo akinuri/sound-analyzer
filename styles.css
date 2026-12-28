@@ -131,6 +131,33 @@ button:active:enabled {
     stroke-width: 2;
 }
 
+#measure-noise {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Disabled while measuring, but it's busy, not unavailable. */
+#measure-noise.measuring {
+    opacity: 1;
+}
+
+/* Fills along the bottom edge as the measurement progresses. */
+#measure-noise.measuring::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--signal);
+    content: "";
+    transform-origin: left;
+    animation: fill var(--duration) linear both;
+}
+
+@keyframes fill {
+    from {
+        transform: scaleX(0);
+    }
+}
+
 .record-dot {
     fill: var(--recording);
     stroke: none;
